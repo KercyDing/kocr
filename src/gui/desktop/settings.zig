@@ -143,6 +143,7 @@ fn keyEnumName(key: anytype) ?[]const u8 {
     return switch (key) {
         .backspace => "Backspace",
         .delete => "Delete",
+        .insert => "Insert",
         .left => "Left",
         .right => "Right",
         .up => "Up",

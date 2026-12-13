@@ -91,14 +91,11 @@ pub fn run(init: std.process.Init) !void {
         .quit_on_last_window_closed = false,
         .ctx = &state,
         .on_reopen = if (macos) onReopen else null,
+        // A menu bar app: no Dock icon ever, windows or not.
+        .activation = .accessory,
     });
     defer app.destroy();
     state.app = app;
-
-    if (macos) {
-        // A menu bar app: no Dock icon ever, windows or not.
-        _ = nui.objc.msg(nui.objc.BOOL, app.nsapp, "setActivationPolicy:", .{@as(nui.objc.NSInteger, 1)});
-    }
     tray.sync(&state);
     if (win) nui.App.after(50, &state, trayTimer);
     core.startHotkeys(init.gpa, init.io, init.environ_map, &state, hotkey) catch |err| {

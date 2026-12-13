@@ -20,13 +20,6 @@ pub fn windowIcon() []const u8 {
     };
 }
 
-fn activate() void {
-    if (comptime builtin.os.tag == .macos) {
-        const app = nui.objc.msg(nui.objc.Object, nui.objc.class("NSApplication"), "sharedApplication", .{});
-        nui.objc.msg(void, app, "activateIgnoringOtherApps:", .{nui.objc.YES});
-    }
-}
-
 fn mainClosed(context: *anyopaque, window: *nui.Window) void {
     _ = window;
     const state: *State = @ptrCast(@alignCast(context));
@@ -37,7 +30,6 @@ pub fn showMain(state: *State) void {
     if (state.main_window) |window| {
         window.show();
         window.focus();
-        activate();
         return;
     }
     const app = state.app orelse return;
@@ -57,5 +49,4 @@ pub fn showMain(state: *State) void {
     state.main_window = window;
     window.show();
     window.focus();
-    activate();
 }

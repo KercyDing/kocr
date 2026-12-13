@@ -22,7 +22,7 @@ const row_inset: f32 = 16;
 
 const rail_width: f32 = 208;
 
-const title_bar_height: f32 = 32;
+const title_bar_height: f32 = kit.caption.height;
 
 const top: f32 = switch (builtin.os.tag) {
     // Below the title bar the view draws on Windows; at the top elsewhere.
@@ -54,42 +54,14 @@ fn navItem(c: *ui.Context, icon: []const u8, label: []const u8, on: bool) bool {
     return it.clicked;
 }
 
-const Caption = enum { minimize, maximize, close };
-
-/// One of a Windows title bar's buttons.
-fn captionButton(c: *ui.Context, icon: []const u8, kind: Caption, window: *nui.Window) void {
-    const t = c.theme;
-    var d = ui.div(c).row().w(46).h(title_bar_height).itemsCenter().justifyCenter().control();
-    // The system hit-tests this as its maximize button, and still sends the click.
-    if (kind == .maximize) c.node(d.index).style.window_maximize = true;
-    const it = d.interaction();
-    if (it.hovered) d = d.bg(if (kind == .close) t.danger else t.surface_hover);
-    {
-        defer d.end();
-        ui.icon(c, icon, .{
-            .size = 12,
-            .weight = .medium,
-            .color = if (kind == .close and it.hovered) ui.Color.white else t.text,
-        });
-    }
-    if (!it.clicked) return;
-    switch (kind) {
-        .minimize => window.minimize(),
-        .maximize => window.zoom(),
-        .close => window.close(),
-    }
-}
-
 /// The app-drawn Windows title bar: a drag band and the system's buttons.
 fn titleBar(state: *State, c: *ui.Context) void {
     const window = state.main_window orelse return;
-    var band = ui.div(c).row().absolute().wFull().h(title_bar_height).itemsCenter();
+    var band = ui.div(c).row().absolute().wFull().h(title_bar_height).itemsStretch();
     c.node(band.index).style.window_drag = true;
     defer band.end();
     ui.spacer(c);
-    captionButton(c, "minus", .minimize, window);
-    captionButton(c, "rectangle.on.rectangle", .maximize, window);
-    captionButton(c, "xmark", .close, window);
+    kit.captionButtons(c, window, .{});
 }
 
 fn previewPanel(c: *ui.Context, trigger: ui.Interaction, fallback: ui.Size, padding: f32, width: ?f32) ?ui.Div {
